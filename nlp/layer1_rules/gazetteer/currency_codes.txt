@@ -1,0 +1,5 @@
+CNY
+EUR
+GBP
+INR
+USD

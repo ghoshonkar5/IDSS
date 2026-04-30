@@ -1,0 +1,12 @@
+faiss_top_k: 10
+min_milestone_records: 5
+wc_warning_threshold_inr: -5000000
+loss_threshold_pct: 5
+m1_mape_alert_multiplier: 1.5
+mvt_targets:
+  m1_mape_launch: 0.12
+  m1_mape_6month: 0.08
+  m3_margin_error_launch: 8.0
+  m3_margin_error_6month: 5.0
+  m4_auc_launch: 0.70
+  m4_auc_6month: 0.78

@@ -1,0 +1,8 @@
+Cat_A_Valves
+Cat_B_Flanges
+Cat_C_Pipework
+Cat_D_Control_Systems
+Cat_E_Electrical
+Cat_F_Instrumentation
+Cat_G_Structural
+Cat_H_Mechanical

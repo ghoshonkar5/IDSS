@@ -1,0 +1,4 @@
+faiss_top_k: 10
+ivf_threshold: 10000
+ivf_nlist: 100
+rebuild_schedule: "0 2 * * *"

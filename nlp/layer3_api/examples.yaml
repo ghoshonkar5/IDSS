@@ -1,0 +1,33 @@
+- input: "Supply 100 units of stainless steel 316L valves for Government client at oil and gas site in Gujarat, delivery in 12 weeks, USD billing at 83.5, compliance with API 600"
+  output:
+    QUANTITY: ["100 units"]
+    MATERIAL: ["stainless steel 316L"]
+    CLIENT_TYPE: ["Government"]
+    SECTOR: ["oil and gas"]
+    LOCATION: ["Gujarat"]
+    DEADLINE: ["12 weeks"]
+    CURRENCY: ["USD"]
+    FX_RATE: ["83.5"]
+    STANDARD: ["API 600"]
+    MILESTONE: []
+
+- input: "EPC contractor requires 50 sets of high-complexity control systems for petrochemical refinery in Middle East. FAT and commissioning milestones. INR billing. Scope includes additional scope for instrumentation."
+  output:
+    QUANTITY: ["50 sets"]
+    COMPLEXITY: ["high-complexity"]
+    CLIENT_TYPE: ["EPC contractor"]
+    SECTOR: ["petrochemical"]
+    LOCATION: ["Middle East"]
+    MILESTONE: ["FAT", "commissioning"]
+    CURRENCY: ["INR"]
+    SCOPE_CHANGE: ["additional scope"]
+
+- input: "Procurement of 200 tonnes of carbon steel pipework for infrastructure project in Maharashtra. Standard scope. BIS 1239 compliance mandatory. Expected decision by June 2026."
+  output:
+    QUANTITY: ["200 tonnes"]
+    MATERIAL: ["carbon steel"]
+    SECTOR: ["infrastructure"]
+    LOCATION: ["Maharashtra"]
+    COMPLEXITY: ["Standard scope"]
+    STANDARD: ["BIS 1239"]
+    DEADLINE: ["by June 2026"]

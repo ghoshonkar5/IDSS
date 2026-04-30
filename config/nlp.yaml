@@ -1,0 +1,6 @@
+layer2_confidence_threshold: 0.72
+layer3_max_retries: 2
+layer3_timeout_seconds: 10
+few_shot_example_count: 6
+embedding_model: all-MiniLM-L6-v2
+embedding_dim: 384

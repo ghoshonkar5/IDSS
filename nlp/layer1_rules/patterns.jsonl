@@ -1,0 +1,44 @@
+{"label": "CURRENCY", "pattern": [{"TEXT": {"IN": ["CNY", "EUR", "GBP", "INR", "USD"]}}]}
+{"label": "CURRENCY", "pattern": [{"TEXT": {"IN": ["Rs.", "Rs", "INR", "₹"]}}]}
+{"label": "CURRENCY_AMOUNT", "pattern": [{"TEXT": {"IN": ["Rs.", "Rs", "INR", "USD", "EUR", "GBP", "CNY", "₹"]}}, {"LIKE_NUM": true}]}
+{"label": "CURRENCY_AMOUNT", "pattern": [{"LIKE_NUM": true}, {"TEXT": {"IN": ["crore", "lakh", "million", "billion", "lakhs", "crores"]}}]}
+{"label": "QUANTITY", "pattern": [{"LIKE_NUM": true}, {"LOWER": {"IN": ["units", "unit", "sets", "set", "nos", "no.", "pieces", "pcs", "tonnes", "tons", "kg", "mtr", "meters"]}}]}
+{"label": "FX_RATE", "pattern": [{"LOWER": "at"}, {"LIKE_NUM": true}]}
+{"label": "FX_RATE", "pattern": [{"LOWER": {"IN": ["at", "@"]}}, {"LOWER": "current"}, {"LOWER": "rate"}]}
+{"label": "STANDARD", "pattern": [{"TEXT": "ISO"}, {"LIKE_NUM": true}]}
+{"label": "STANDARD", "pattern": [{"TEXT": "ASME"}, {"IS_ASCII": true}]}
+{"label": "STANDARD", "pattern": [{"TEXT": "BIS"}, {"LIKE_NUM": true}]}
+{"label": "STANDARD", "pattern": [{"TEXT": "API"}, {"LIKE_NUM": true}]}
+{"label": "STANDARD", "pattern": [{"TEXT": "IEC"}, {"LIKE_NUM": true}]}
+{"label": "STANDARD", "pattern": [{"TEXT": "ATEX"}]}
+{"label": "STANDARD", "pattern": [{"TEXT": "NACE"}]}
+{"label": "STANDARD", "pattern": [{"TEXT": "ASTM"}, {"IS_ASCII": true}]}
+{"label": "SALES_STAGE", "pattern": [{"LOWER": "prospect"}]}
+{"label": "SALES_STAGE", "pattern": [{"LOWER": "qualified"}]}
+{"label": "SALES_STAGE", "pattern": [{"LOWER": "proposal"}]}
+{"label": "SALES_STAGE", "pattern": [{"LOWER": "negotiation"}]}
+{"label": "SALES_STAGE", "pattern": [{"LOWER": "closed"}]}
+{"label": "MILESTONE", "pattern": [{"LOWER": {"IN": ["fat", "delivery", "commissioning", "handover", "inspection", "dispatch"]}}]}
+{"label": "MILESTONE", "pattern": [{"TEXT": "FAT"}]}
+{"label": "MILESTONE", "pattern": [{"TEXT": "PO"}]}
+{"label": "MILESTONE", "pattern": [{"LOWER": "purchase"}, {"LOWER": "order"}]}
+{"label": "DEADLINE", "pattern": [{"LIKE_NUM": true}, {"LOWER": {"IN": ["weeks", "week", "months", "month", "days", "day"]}}]}
+{"label": "DEADLINE", "pattern": [{"LOWER": "by"}, {"IS_TITLE": true}, {"LIKE_NUM": true}]}
+{"label": "COMPLEXITY", "pattern": [{"LOWER": {"IN": ["high-complexity", "high", "complex", "highly", "complex"]}}, {"LOWER": {"IN": ["complexity", "complex", "scope"]}, "OP": "?"}]}
+{"label": "COMPLEXITY", "pattern": [{"LOWER": "standard"}, {"LOWER": {"IN": ["scope", "complexity"]}, "OP": "?"}]}
+{"label": "COMPLEXITY", "pattern": [{"LOWER": "moderate"}, {"LOWER": {"IN": ["complexity", "scope"]}, "OP": "?"}]}
+{"label": "CLIENT_TYPE", "pattern": [{"LOWER": "epc"}, {"LOWER": "contractor"}]}
+{"label": "CLIENT_TYPE", "pattern": [{"LOWER": {"IN": ["government", "govt"]}}]}
+{"label": "CLIENT_TYPE", "pattern": [{"LOWER": "oem"}]}
+{"label": "CLIENT_TYPE", "pattern": [{"LOWER": "utility"}]}
+{"label": "SECTOR", "pattern": [{"LOWER": {"IN": ["oil", "oil-and-gas"]}}, {"LOWER": {"IN": ["and", "&"]}, "OP": "?"}, {"LOWER": "gas", "OP": "?"}]}
+{"label": "SECTOR", "pattern": [{"LOWER": {"IN": ["power", "energy"]}}]}
+{"label": "SECTOR", "pattern": [{"LOWER": "infrastructure"}]}
+{"label": "SECTOR", "pattern": [{"LOWER": "petrochemical"}]}
+{"label": "SECTOR", "pattern": [{"LOWER": {"IN": ["refinery", "refinery-site"]}}]}
+{"label": "SCOPE_CHANGE", "pattern": [{"LOWER": "additional"}, {"LOWER": "scope"}]}
+{"label": "SCOPE_CHANGE", "pattern": [{"LOWER": "scope"}, {"LOWER": "reduction"}]}
+{"label": "SCOPE_CHANGE", "pattern": [{"LOWER": "scope"}, {"LOWER": "change"}]}
+{"label": "CURRENCY_RISK", "pattern": [{"LOWER": "hedging"}, {"LOWER": "required"}]}
+{"label": "CURRENCY_RISK", "pattern": [{"LOWER": "fx"}, {"LOWER": "exposure"}]}
+{"label": "CURRENCY_RISK", "pattern": [{"LOWER": "foreign"}, {"LOWER": "exchange"}, {"LOWER": "risk"}]}

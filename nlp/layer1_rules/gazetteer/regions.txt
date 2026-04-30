@@ -1,0 +1,15 @@
+North_India
+South_India
+East_India
+West_India
+Middle_East
+Southeast_Asia
+Europe
+Africa
+Rajasthan
+Gujarat
+Maharashtra
+Tamil_Nadu
+Andhra_Pradesh
+Karnataka
+Punjab

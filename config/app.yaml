@@ -1,0 +1,8 @@
+api_port: 8000
+dashboard_port: 8501
+log_level: INFO
+app_env: production
+current_model_version: v1
+db_path: data/idss.db
+models_dir: models
+log_dir: logs
