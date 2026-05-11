@@ -53,26 +53,23 @@ def _risk_pill(risk_label: Optional[str]) -> str:
 
 
 def _prob_gauge(loss_prob: Optional[float]) -> str:
-    """Simple horizontal bar showing loss probability."""
-    pct   = (loss_prob or 0) * 100
+    pct   = round((loss_prob or 0) * 100, 1)
     color = "#22C55E" if pct < 30 else ("#F59E0B" if pct < 60 else "#EF4444")
-    return f"""
-    <div style="margin:0.6rem 0 0.4rem 0;">
-        <div style="font-family:'DM Mono',monospace; font-size:0.68rem;
-            text-transform:uppercase; letter-spacing:0.08em;
-            color:#7D8590; margin-bottom:0.35rem;">Loss Probability</div>
-        <div style="display:flex; align-items:center; gap:0.8rem;">
-            <div style="flex:1; background:#1C2128; border-radius:3px; height:6px; overflow:hidden;">
-                <div style="width:{pct:.1f}%; background:{color};
-                    height:100%; border-radius:3px;
-                    transition:width 0.4s ease;"></div>
-            </div>
-            <span style="font-family:'DM Mono',monospace; font-size:1rem;
-                font-weight:500; color:{color}; min-width:3.5rem;
-                text-align:right;">{pct:.1f}%</span>
-        </div>
-    </div>
-    """
+    bar_width = max(pct, 2)
+    return (
+        '<div style="margin:0.6rem 0 0.4rem 0;">'
+        '<div style="font-family:\'DM Mono\',monospace; font-size:0.68rem;'
+        'text-transform:uppercase; letter-spacing:0.08em;'
+        'color:#7D8590; margin-bottom:0.35rem;">Loss Probability</div>'
+        '<div style="display:flex; align-items:center; gap:0.8rem;">'
+        '<div style="flex:1; background:#1C2128; border-radius:3px; height:6px;">'
+        f'<div style="width:{bar_width}%; background:{color}; height:6px; border-radius:3px;"></div>'
+        '</div>'
+        f'<span style="font-family:\'DM Mono\',monospace; font-size:1rem;'
+        f'font-weight:500; color:{color}; min-width:3.5rem; text-align:right;">{pct}%</span>'
+        '</div>'
+        '</div>'
+    )
 
 
 def _section_header(text: str):
@@ -148,20 +145,17 @@ def show_shap(
     if role == "management":
         col_a, col_b = st.columns([1, 2])
         with col_a:
-            st.markdown(f"""
-            <div style="
-                background:#161B22; border:1px solid #1C2128; border-radius:8px;
-                padding:1rem 1.2rem;
-            ">
-                {_prob_gauge(loss_probability)}
-                <div style="margin-top:0.7rem; display:flex; align-items:center; gap:0.6rem;">
-                    <div style="font-family:'DM Mono',monospace; font-size:0.68rem;
-                        text-transform:uppercase; letter-spacing:0.08em;
-                        color:#7D8590;">Risk Label</div>
-                    {_risk_pill(risk_label)}
-                </div>
-            </div>
-            """, unsafe_allow_html=True)
+            gauge = _prob_gauge(loss_probability)
+            pill  = _risk_pill(risk_label)
+            st.markdown(
+                '<div style="background:#161B22; border:1px solid #1C2128; border-radius:8px; padding:1rem 1.2rem;">'
+                + gauge
+                + '<div style="margin-top:0.7rem; display:flex; align-items:center; gap:0.6rem;">'
+                + '<div style="font-family:\'DM Mono\',monospace; font-size:0.68rem; text-transform:uppercase; letter-spacing:0.08em; color:#7D8590;">Risk Label</div>'
+                + pill
+                + '</div></div>',
+                unsafe_allow_html=True
+            )
 
         with col_b:
             if top3_drivers:
@@ -177,20 +171,17 @@ def show_shap(
     # ── Engineering / Admin: full view ────────────────────────────────────────
     col_a, col_b = st.columns([1, 2])
     with col_a:
-        st.markdown(f"""
-        <div style="
-            background:#161B22; border:1px solid #1C2128; border-radius:8px;
-            padding:1rem 1.2rem;
-        ">
-            {_prob_gauge(loss_probability)}
-            <div style="margin-top:0.7rem; display:flex; align-items:center; gap:0.6rem;">
-                <div style="font-family:'DM Mono',monospace; font-size:0.68rem;
-                    text-transform:uppercase; letter-spacing:0.08em;
-                    color:#7D8590;">Risk Label</div>
-                {_risk_pill(risk_label)}
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
+        gauge = _prob_gauge(loss_probability)
+        pill  = _risk_pill(risk_label)
+        st.markdown(
+            '<div style="background:#161B22; border:1px solid #1C2128; border-radius:8px; padding:1rem 1.2rem;">'
+            + gauge
+            + '<div style="margin-top:0.7rem; display:flex; align-items:center; gap:0.6rem;">'
+            + '<div style="font-family:\'DM Mono\',monospace; font-size:0.68rem; text-transform:uppercase; letter-spacing:0.08em; color:#7D8590;">Risk Label</div>'
+            + pill
+            + '</div></div>',
+            unsafe_allow_html=True
+        )
 
     with col_b:
         if top3_drivers:

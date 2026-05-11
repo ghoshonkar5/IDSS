@@ -169,14 +169,8 @@ if submitted:
                 if resp.status_code == 200:
                     st.session_state["last_result"]  = resp.json()
                     st.session_state["last_payload"] = payload
-                    st.markdown("""
-                    <div style="
-                        background:rgba(34,197,94,0.08); border:1px solid rgba(34,197,94,0.3);
-                        border-left:3px solid #22C55E; border-radius:8px;
-                        padding:0.7rem 1rem; margin-top:0.8rem;
-                        font-family:'DM Mono',monospace; font-size:0.78rem; color:#22C55E;
-                    ">✓ Analysis complete — navigate to Results to view predictions.</div>
-                    """, unsafe_allow_html=True)
+                    st.session_state["current_page"] = "Results"
+                    st.rerun()
                 else:
                     st.markdown(f"""
                     <div style="
