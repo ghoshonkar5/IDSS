@@ -237,3 +237,211 @@ Terminal 2 (Dashboard):
 - Set up SharePoint iframe embed with correct ?role= params per team page
 - NSSM was deliberately deferred until v2 is ready — no point deploying 
   synthetic-data models to production
+
+venv\Scripts\activate
+uvicorn api.main:app --reload --port 8000
+
+
+streamlit run dashboard/app.py --server.port 8501
+
+
+
+
+  Enquiry 3 — Government water treatment, low complexity:
+
+Client Name: Maharashtra Jeevan Pradhikaran
+Product Category: Cat_C_Pipework
+Region: West_India
+Sales Stage: Qualified
+Channel: Tender
+Enquiry Date: today
+Quote Date: today
+Probability Tier: Medium
+Win Probability: 45
+Project Description:
+
+Supply of 500 metres of carbon steel pipework and fittings for water treatment plant in Pune, Maharashtra. Standard scope, BIS 1239 compliance mandatory. INR billing. Delivery within 8 weeks. No FAT required.
+
+Quoted Value: 2500000
+Currency Overall: INR
+Total Sales Value Overall: 2500000
+FX Rate Overall: 1.0
+Currency India: INR
+Total Sales Value India: 2500000
+FX Rate India: 1.0
+India Share %: 100
+
+
+Enquiry 4 — Private mining client, high complexity:
+
+Client Name: Vedanta Resources
+Product Category: Cat_E_Electrical
+Region: East_India
+Sales Stage: Proposal
+Channel: Direct
+Enquiry Date: today
+Quote Date: today
+Probability Tier: High
+Win Probability: 68
+Project Description:
+
+Design, supply and installation of high-voltage electrical distribution system for underground mining facility in Jharkhand. High complexity scope with ATEX certification required. Includes scope change for additional substations identified during site survey. Compliance with IEC 60079 mandatory. INR billing. Delivery 26 weeks.
+
+Quoted Value: 18000000
+Currency Overall: INR
+Total Sales Value Overall: 18000000
+FX Rate Overall: 1.0
+Currency India: INR
+Total Sales Value India: 18000000
+FX Rate India: 1.0
+India Share %: 100
+
+
+Enquiry 5 — EPC contractor, Europe, USD billing:
+
+Client Name: Technip Energies
+Product Category: Cat_F_Instrumentation
+Region: Europe
+Sales Stage: Negotiation
+Channel: Framework
+Enquiry Date: today
+Quote Date: today
+Probability Tier: High
+Win Probability: 88
+Project Description:
+
+Supply of 80 sets of field instrumentation packages including flow meters, pressure transmitters and control valves for petrochemical plant in Rotterdam. Compliance with ASME B16.5 and IEC 61511. FAT at factory mandatory. USD billing with hedging required due to FX exposure. Delivery 18 weeks.
+
+Quoted Value: 8500000
+Currency Overall: USD
+Total Sales Value Overall: 8500000
+FX Rate Overall: 84.5
+Currency India: INR
+Total Sales Value India: 200000000
+FX Rate India: 1.0
+India Share %: 28
+
+
+Enquiry 6 — OEM structural, South India:
+
+Client Name: Larsen & Toubro Ltd
+Product Category: Cat_G_Structural
+Region: South_India
+Sales Stage: Proposal
+Channel: Direct
+Enquiry Date: today
+Quote Date: today
+Probability Tier: High
+Win Probability: 72
+Project Description:
+
+Fabrication and supply of structural steel modules for LNG terminal in Kakinada, Andhra Pradesh. Scope includes engineering, fabrication, surface treatment and delivery to site. Compliance with ASME VIII and NACE standards mandatory. INR billing. Delivery 24 weeks. Standard complexity scope.
+
+Quoted Value: 9500000
+Currency Overall: INR
+Total Sales Value Overall: 9500000
+FX Rate Overall: 1.0
+Currency India: INR
+Total Sales Value India: 9500000
+FX Rate India: 1.0
+India Share %: 100
+
+
+Enquiry 7 — Government defence, North India:
+
+Client Name: Defence Research and Development Organisation
+Product Category: Cat_H_Mechanical
+Region: North_India
+Sales Stage: Prospect
+Channel: Tender
+Enquiry Date: today
+Quote Date: today
+Probability Tier: Low
+Win Probability: 35
+Project Description:
+
+Supply of 25 sets of precision mechanical assemblies for defence application in Delhi. Highly complex scope with stringent quality requirements. ASTM A106 and ISO 9001 compliance mandatory. INR billing. Delivery 32 weeks. FAT and third party inspection required at every stage.
+
+Quoted Value: 7200000
+Currency Overall: INR
+Total Sales Value Overall: 7200000
+FX Rate Overall: 1.0
+Currency India: INR
+Total Sales Value India: 7200000
+FX Rate India: 1.0
+India Share %: 100
+
+
+Enquiry 8 — Private petrochemical, Middle East, EUR billing:
+
+Client Name: SABIC
+Product Category: Cat_A_Valves
+Region: Middle_East
+Sales Stage: Negotiation
+Channel: Agent
+Enquiry Date: today
+Quote Date: today
+Probability Tier: High
+Win Probability: 79
+Project Description:
+
+Supply of 120 units of high pressure API 600 gate valves for petrochemical refinery expansion in Saudi Arabia. Duplex steel construction. Compliance with API 600 and ASME B16.5 mandatory. FAT required. EUR billing with FX exposure. Sea freight to Jubail port. Delivery 16 weeks.
+
+Quoted Value: 3200000
+Currency Overall: EUR
+Total Sales Value Overall: 3200000
+FX Rate Overall: 93.0
+Currency India: INR
+Total Sales Value India: 180000000
+FX Rate India: 1.0
+India Share %: 60
+
+
+Enquiry 9 — Utility power, East India:
+
+Client Name: NTPC Limited
+Product Category: Cat_D_Control_Systems
+Region: East_India
+Sales Stage: Qualified
+Channel: Tender
+Enquiry Date: today
+Quote Date: today
+Probability Tier: Medium
+Win Probability: 55
+Project Description:
+
+Supply and commissioning of distributed control system for 500MW thermal power plant in Odisha. Scope includes DCS hardware, software configuration, factory acceptance testing and site commissioning support. IEC 61511 compliance mandatory. INR billing. Moderate complexity. Delivery 30 weeks.
+
+Quoted Value: 22000000
+Currency Overall: INR
+Total Sales Value Overall: 22000000
+FX Rate Overall: 1.0
+Currency India: INR
+Total Sales Value India: 22000000
+FX Rate India: 1.0
+India Share %: 100
+
+
+Enquiry 10 — EPC contractor, Southeast Asia, USD:
+
+Client Name: Petrofac Limited
+Product Category: Cat_B_Flanges
+Region: Southeast_Asia
+Sales Stage: Proposal
+Channel: Framework
+Enquiry Date: today
+Quote Date: today
+Probability Tier: Medium
+Win Probability: 61
+Project Description:
+
+Supply of 350 units of stainless steel 316L flanges and fittings for offshore oil and gas platform in Malaysia. ASME B16.5 compliance mandatory. USD billing with hedging required due to FX exposure. Sea freight to Port Klang. FAT at factory. Delivery 12 weeks. Additional scope possible for piping spools.
+
+Quoted Value: 1800000
+Currency Overall: USD
+Total Sales Value Overall: 1800000
+FX Rate Overall: 84.5
+Currency India: INR
+Total Sales Value India: 90000000
+FX Rate India: 1.0
+India Share %: 60

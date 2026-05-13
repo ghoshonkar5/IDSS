@@ -28,22 +28,16 @@ REGIONS = [
     "Middle_East", "Southeast_Asia", "Europe", "Africa",
 ]
 
-TEXT_DIM     = 384
-PRODUCT_DIM  = len(PRODUCT_CATEGORIES)
-SECTOR_DIM   = len(SECTORS)
-GEOGRAPHY_DIM = len(REGIONS)
-TOTAL_DIM    = TEXT_DIM + PRODUCT_DIM + SECTOR_DIM + GEOGRAPHY_DIM  # ~405
-
-
-_embedding_model = None
+TEXT_DIM      = 384
+PRODUCT_DIM   = len(PRODUCT_CATEGORIES)   # 8
+SECTOR_DIM    = len(SECTORS)              # 9
+GEOGRAPHY_DIM = len(REGIONS)              # 8
+TOTAL_DIM     = TEXT_DIM + PRODUCT_DIM + SECTOR_DIM + GEOGRAPHY_DIM  # 409
 
 
 def _get_embedding_model():
-    global _embedding_model
-    if _embedding_model is None:
-        from sentence_transformers import SentenceTransformer
-        _embedding_model = SentenceTransformer("all-MiniLM-L6-v2")
-    return _embedding_model
+    from api.dependencies.models import get_sentence_transformer
+    return get_sentence_transformer()
 
 
 def _text_vector(text: str) -> np.ndarray:
@@ -55,7 +49,6 @@ def _text_vector(text: str) -> np.ndarray:
 def _one_hot(value: Optional[str], vocab: list) -> np.ndarray:
     vec = np.zeros(len(vocab), dtype=np.float32)
     if value is not None:
-        # Normalise — try exact match first, then case-insensitive
         for i, v in enumerate(vocab):
             if v == value or v.lower() == value.lower().replace(" ", "_"):
                 vec[i] = 1.0

@@ -1,7 +1,7 @@
 """
-NLP Layer 3 — Claude API Fallback
-Only invoked when Layer 1 and Layer 2 disagree or confidence < threshold.
-Requires ANTHROPIC_API_KEY in .env.
+NLP Layer 3 — Gemini API Fallback
+Uses google-genai (new SDK). Requires GEMINI_API_KEY in .env.
+Free tier: https://aistudio.google.com/app/apikey
 """
 
 import os
@@ -26,7 +26,7 @@ Entity classes to extract:
 - PRODUCT_CODE: specific product model numbers or codes
 - QUANTITY: numeric quantities with units (e.g. "200 units", "5 tonnes")
 - MATERIAL: material specifications (e.g. "galvanised steel", "stainless 316L")
-- CURRENCY: currency codes or symbols (INR, USD, EUR, GBP, CNY, Rs., £)
+- CURRENCY: currency codes or symbols (INR, USD, EUR, GBP, CNY)
 - CURRENCY_AMOUNT: monetary values with currency (e.g. "Rs. 50 lakh", "USD 200,000")
 - FX_RATE: exchange rate mentions (e.g. "at 83.5", "at current rate")
 - LOCATION: geographic regions (e.g. "Rajasthan", "Middle East", "North India")
@@ -41,7 +41,8 @@ Entity classes to extract:
 - SALES_STAGE: sales stage (e.g. "Proposal", "Negotiation", "Qualified")
 
 Return format: {"ENTITY_CLASS": ["value1", "value2"], ...}
-Only include classes where at least one entity was found."""
+Only include classes where at least one entity was found.
+Return ONLY the JSON object, nothing else."""
 
 
 def _load_examples(examples_path: str) -> list:
@@ -56,7 +57,7 @@ def _load_examples(examples_path: str) -> list:
 
 
 def _build_prompt(text: str, examples: list) -> str:
-    parts = []
+    parts = [SYSTEM_PROMPT, ""]
     for ex in examples[:6]:
         parts.append(f"Input: {ex.get('input', '')}")
         parts.append(f"Output: {json.dumps(ex.get('output', {}))}")
@@ -72,56 +73,48 @@ def extract_entities_layer3(
     max_retries: int = 2,
     timeout_seconds: int = 10,
 ) -> dict:
-    api_key = os.getenv("ANTHROPIC_API_KEY", "")
-    if not api_key or api_key == "sk-ant-your-key-here":
-        logger.info("Layer 3 skipped — no API key configured")
-        return {
-            "entities": {},
-            "available": False,
-            "reason": "no_api_key",
-        }
+    api_key = os.getenv("GEMINI_API_KEY", "")
+    if not api_key or api_key == "your-gemini-api-key-here":
+        logger.info("Layer 3 skipped — no Gemini API key configured")
+        return {"entities": {}, "available": False, "reason": "no_api_key"}
 
     try:
-        import anthropic
-        client = anthropic.Anthropic(api_key=api_key)
+        from google import genai
+        from google.genai import types
+
+        client   = genai.Client(api_key=api_key)
         examples = _load_examples(examples_path)
-        user_prompt = _build_prompt(text, examples)
+        prompt   = _build_prompt(text, examples)
 
         for attempt in range(max_retries):
             try:
-                response = client.messages.create(
-                    model="claude-sonnet-4-6",
-                    max_tokens=500,
-                    system=SYSTEM_PROMPT,
-                    messages=[{"role": "user", "content": user_prompt}],
-                    timeout=timeout_seconds,
+                response = client.models.generate_content(
+                    model="gemini-2.5-flash",
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        temperature=0.0,
+                        max_output_tokens=500,
+                    ),
                 )
-                raw = response.content[0].text.strip()
+                raw = response.text.strip()
                 raw = raw.replace("```json", "").replace("```", "").strip()
+
                 entities = json.loads(raw)
 
-                # Validate structure
                 validated = {}
                 for cls in ENTITY_CLASSES:
                     if cls in entities and isinstance(entities[cls], list):
                         validated[cls] = entities[cls]
 
-                logger.info(f"Layer 3 extracted {len(validated)} entity classes")
-                return {
-                    "entities": validated,
-                    "available": True,
-                }
+                logger.info(f"Layer 3 (Gemini) extracted {len(validated)} entity classes")
+                return {"entities": validated, "available": True}
 
             except json.JSONDecodeError as e:
                 logger.warning(f"Layer 3 JSON parse error (attempt {attempt+1}): {e}")
                 continue
 
     except Exception as e:
-        logger.warning(f"Layer 3 API error: {e}")
-        return {
-            "entities": {},
-            "available": False,
-            "reason": "nlp_l3_api_error",
-        }
+        logger.warning(f"Layer 3 Gemini API error: {e}")
+        return {"entities": {}, "available": False, "reason": "nlp_l3_api_error"}
 
     return {"entities": {}, "available": False, "reason": "nlp_l3_max_retries"}

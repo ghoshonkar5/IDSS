@@ -8,6 +8,7 @@ MODELS_DIR = os.getenv("MODELS_DIR", "models")
 CURRENT_VERSION = os.getenv("CURRENT_MODEL_VERSION", "v1")
 
 _model_cache = {}
+_sentence_transformer = None
 
 
 def _model_path(filename: str) -> str:
@@ -61,5 +62,15 @@ def get_faiss_index():
     return None, None
 
 
+def get_sentence_transformer():
+    global _sentence_transformer
+    if _sentence_transformer is None:
+        from sentence_transformers import SentenceTransformer
+        _sentence_transformer = SentenceTransformer("all-MiniLM-L6-v2")
+    return _sentence_transformer
+
+
 def clear_cache():
     _model_cache.clear()
+    global _sentence_transformer
+    _sentence_transformer = None

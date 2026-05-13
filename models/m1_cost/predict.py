@@ -28,11 +28,10 @@ def predict_cost(
             continue
 
         mapie = joblib.load(pkl_path)
-        y_pred, y_pis = mapie.predict(X, alpha=[0.1, 0.5, 0.9])
-
+        y_pred, y_pis = mapie.predict(X, alpha=[0.1, 0.9])
         p50 = float(y_pred[0])
-        p10 = float(y_pis[0, 0, 0]) if y_pis is not None else p50 * 0.85
-        p90 = float(y_pis[0, 1, 0]) if y_pis is not None else p50 * 1.15
+        p10 = float(y_pis[0, 0, 0])  # lower bound, alpha=0.1
+        p90 = float(y_pis[0, 1, 1])  # upper bound, alpha=0.9
 
         results[component] = {
             "p10": max(0, p10),

@@ -17,8 +17,7 @@ def analyse(enquiry: EnquiryCreate, db: Session = Depends(get_db)):
     try:
         # Generate enquiry ID
         year = datetime.utcnow().year
-        count = db.query(Enquiry).count() + 1
-        enquiry_id = f"ENQ-{year}-{count:04d}"
+        enquiry_id = f"ENQ-{year}-{uuid.uuid4().hex[:6].upper()}"
 
         # Compute INR values
         fx_overall = enquiry.fx_rate_overall or 1.0
