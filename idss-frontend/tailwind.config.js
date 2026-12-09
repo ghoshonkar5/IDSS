@@ -24,12 +24,12 @@ export default {
           border2:  '#2E3545',
         },
         light: {
-          bg:       '#F2F4F0',
-          surface:  '#FFFFFF',
-          surface2: '#F7F9F5',
-          border:   '#DDE2D4',
-          border2:  '#CDD5C2',
-        },
+  bg:       '#F2F0EB',
+  surface:  '#FAF9F6',
+  surface2: '#ECEAE4',
+  border:   '#DDD9D0',
+  border2:  '#CBC7BC',
+},
       },
       animation: {
         'fade-up':   'fadeUp 0.6s ease forwards',

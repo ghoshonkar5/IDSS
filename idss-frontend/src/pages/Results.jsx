@@ -6,9 +6,11 @@ import {
 } from 'recharts'
 import {
   AlertTriangle, ArrowLeft, CheckCircle, ChevronDown, ChevronUp,
-  Clock, Download, ExternalLink, Info, Layers, TrendingUp, TrendingDown,
+  Clock, Copy, Download, ExternalLink, Info, Layers, Loader2, TrendingUp, TrendingDown,
   Zap, FileText, BarChart2, Shield
 } from 'lucide-react'
+import html2canvas from 'html2canvas'
+import { jsPDF } from 'jspdf'
 import { useRole } from '../context/RoleContext'
 import { postOverride } from '../api/client'
 
@@ -306,6 +308,18 @@ function FallbackBanner({ flags }) {
   )
 }
 
+function SourceBadge({ fallback }) {
+  return fallback ? (
+    <span className="inline-flex items-center gap-1 font-mono text-[9px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 uppercase tracking-wider ml-2">
+      ● Fallback
+    </span>
+  ) : (
+    <span className="inline-flex items-center gap-1 font-mono text-[9px] px-1.5 py-0.5 rounded bg-green-dim text-green uppercase tracking-wider ml-2">
+      ● Model
+    </span>
+  )
+}
+
 function Section({ title, eyebrow, children, defaultOpen = true }) {
   const [open, setOpen] = useState(defaultOpen)
   return (
@@ -344,6 +358,49 @@ export default function Results() {
   const { role, can } = useRole()
   const [result, setResult] = useState(null)
   const [noData, setNoData] = useState(false)
+  const [exporting, setExporting] = useState(false)
+  const exportRef = useRef(null)
+  const today = new Date().toISOString().split('T')[0]
+
+  const isFallback = (flag) => {
+    if (!result?.fallback_flags) return false
+    const f = result.fallback_flags
+    if (Array.isArray(f)) return f.includes(flag)
+    if (typeof f === 'object') return !!f[flag]
+    return false
+  }
+
+  const handleExportPDF = async () => {
+    if (!exportRef.current || exporting) return
+    setExporting(true)
+    try {
+      const el = exportRef.current
+      const canvas = await html2canvas(el, {
+        scale: 2, useCORS: true, logging: false, backgroundColor: null,
+      })
+      const imgData = canvas.toDataURL('image/png')
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' })
+      const pageW = pdf.internal.pageSize.getWidth()
+      const pageH = pdf.internal.pageSize.getHeight()
+      const imgW  = pageW
+      const imgH  = (canvas.height * pageW) / canvas.width
+      let heightLeft = imgH
+      let pos = 0
+      pdf.addImage(imgData, 'PNG', 0, 0, imgW, imgH)
+      heightLeft -= pageH
+      while (heightLeft > 0) {
+        pos = heightLeft - imgH
+        pdf.addPage()
+        pdf.addImage(imgData, 'PNG', 0, pos, imgW, imgH)
+        heightLeft -= pageH
+      }
+      pdf.save(`IDSS_${enquiryId}_Report.pdf`)
+    } catch (err) {
+      console.error('PDF export failed:', err)
+    } finally {
+      setExporting(false)
+    }
+  }
 
   useEffect(() => {
     const raw = sessionStorage.getItem('idss-last-result')
@@ -369,10 +426,34 @@ export default function Results() {
 
   if (!result) {
     return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="flex items-center gap-3 font-mono text-xs text-gray-400">
-          <div className="status-dot" />
-          Loading result...
+      <div className="space-y-4 animate-pulse">
+        <div className="page-header mb-4">
+          <div className="h-3 w-24 bg-light-surface2 dark:bg-dark-surface2 rounded mb-3" />
+          <div className="h-8 w-64 bg-light-surface2 dark:bg-dark-surface2 rounded mb-2" />
+          <div className="h-3 w-40 bg-light-surface2 dark:bg-dark-surface2 rounded" />
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="card p-6 space-y-4">
+            <div className="h-3 w-32 bg-light-surface2 dark:bg-dark-surface2 rounded" />
+            <div className="h-10 w-48 bg-light-surface2 dark:bg-dark-surface2 rounded" />
+            <div className="h-3 w-full bg-light-surface2 dark:bg-dark-surface2 rounded" />
+            <div className="h-3 w-3/4 bg-light-surface2 dark:bg-dark-surface2 rounded" />
+          </div>
+          <div className="card p-6 flex flex-col items-center gap-4">
+            <div className="w-44 h-32 bg-light-surface2 dark:bg-dark-surface2 rounded-full" />
+            <div className="h-6 w-24 bg-light-surface2 dark:bg-dark-surface2 rounded-full" />
+          </div>
+        </div>
+        <div className="card p-6">
+          <div className="h-3 w-32 bg-light-surface2 dark:bg-dark-surface2 rounded mb-4" />
+          <div className="grid grid-cols-3 gap-4">
+            {[0,1,2].map(i => (
+              <div key={i} className="stat-card text-center">
+                <div className="h-3 w-20 bg-light-surface2 dark:bg-dark-surface2 rounded mx-auto mb-3" />
+                <div className="h-8 w-16 bg-light-surface2 dark:bg-dark-surface2 rounded mx-auto" />
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     )
@@ -437,6 +518,46 @@ const runtime   = result.runtime_seconds ?? null
             >
               <ArrowLeft size={12} /> New Enquiry
             </button>
+            <button
+              onClick={handleExportPDF}
+              disabled={exporting}
+              className="btn-ghost flex items-center gap-1.5 px-4 py-2 text-xs disabled:opacity-50"
+            >
+              {exporting
+                ? <><Loader2 size={12} className="animate-spin" /> Exporting...</>
+                : <><Download size={12} /> Export PDF</>
+              }
+            </button>
+            <button
+              onClick={() => {
+                const reuse = {
+                  enquiry_id: enquiryId,
+                  client_name: result.client_name || '',
+                  project_description: result.project_description || '',
+                  product_category: result.product_category || 'Cat_A_Valves',
+                  region: result.region || 'North_India',
+                  sales_stage: result.sales_stage || 'Proposal',
+                  channel: result.channel || 'Direct',
+                  enquiry_date: today,
+                  quote_date: today,
+                  probability_tier: result.probability_tier || 'Medium',
+                  win_probability_pct: result.win_probability_pct || 50,
+                  quoted_value: result.quoted_value || 1000000,
+                  currency_overall: result.currency_overall || 'INR',
+                  total_sales_value_overall: result.total_sales_value_overall || 1000000,
+                  fx_rate_overall: result.fx_rate_overall || 1,
+                  currency_india: result.currency_india || 'INR',
+                  total_sales_value_india: result.total_sales_value_india || 1000000,
+                  fx_rate_india: result.fx_rate_india || 1,
+                  india_share_pct: result.india_share_pct || 100,
+                }
+                sessionStorage.setItem('idss-reuse-enquiry', JSON.stringify(reuse))
+                navigate('/enquiry')
+              }}
+              className="btn-ghost flex items-center gap-1.5 px-4 py-2 text-xs"
+            >
+              <Copy size={12} /> Reuse as Template
+            </button>
             {can('override') && (
               <button
                 onClick={() => navigate('/override')}
@@ -452,11 +573,13 @@ const runtime   = result.runtime_seconds ?? null
       {/* ── Fallback banner ── */}
       <FallbackBanner flags={fallbacks} />
 
+      <div ref={exportRef} className="space-y-4">
+
       {/* ── Hero row: Cost + Risk ── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
 
         {/* Cost card */}
-        <Section eyebrow="M1 · Cost Intelligence" title="Cost Estimate (INR)" defaultOpen>
+        <Section eyebrow={<>M1 · Cost Intelligence <SourceBadge fallback={isFallback('m1_fallback_retrieval')} /></>} title="Cost Estimate (INR)" defaultOpen>
           <CostBand p10={costP10} p50={costP50} p90={costP90} />
 
           {can('view_full_cost') && (costMaterials || costLabour || costLogistics || costOverhead) && (
@@ -514,7 +637,7 @@ const runtime   = result.runtime_seconds ?? null
 
       {/* ── Margin row ── */}
       {(can('view_full_cost') || can('view_margin')) && (
-        <Section eyebrow="M3 · Margin Forecast" title="Projected Margin %" defaultOpen>
+        <Section eyebrow={<>M3 · Margin Forecast <SourceBadge fallback={isFallback('m1_fallback_retrieval')} /></>} title="Projected Margin %" defaultOpen>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {[
               { label: 'P10 — Optimistic', val: margP10, muted: true },
@@ -541,7 +664,7 @@ const runtime   = result.runtime_seconds ?? null
 
       {/* ── Cash flow ── */}
       {can('view_cashflow') && (
-        <Section eyebrow="M2 · Cash Flow" title="Weekly Cash Flow Projection" defaultOpen>
+        <Section eyebrow={<>M2 · Cash Flow <SourceBadge fallback={isFallback('m2_fallback_template')} /></>} title="Weekly Cash Flow Projection" defaultOpen>
           <CashFlowChart data={parsedCashflow} wcWarning={wcWarning} />
         </Section>
       )}
@@ -600,6 +723,8 @@ const runtime   = result.runtime_seconds ?? null
           </pre>
         </Section>
       )}
+
+      </div>
 
     </motion.div>
   )

@@ -30,14 +30,19 @@
     position: fixed;
     inset: 0;
     background-image:
-      linear-gradient(rgba(37,42,54,0.5) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(37,42,54,0.5) 1px, transparent 1px);
+      linear-gradient(rgba(141,198,63,0.10) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(141,198,63,0.10) 1px, transparent 1px);
     background-size: 48px 48px;
-    opacity: 0.35;
+    opacity: 1;
     pointer-events: none;
     z-index: 0;
   }
-  .dark .grid-bg { opacity: 0.5; }
+  .dark .grid-bg {
+    background-image:
+      linear-gradient(rgba(37,42,54,0.5) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(37,42,54,0.5) 1px, transparent 1px);
+    opacity: 0.5;
+  }
 
   /* ── Cards ── */
   .card {
@@ -50,7 +55,7 @@
   /* ── Monospace label ── */
   .mono-label {
     @apply font-mono text-xs tracking-widest uppercase;
-    @apply text-gray-400 dark:text-gray-500;
+    @apply text-gray-500 dark:text-gray-500;
   }
 
   /* ── Status dot ── */
@@ -113,7 +118,7 @@
   .nav-item {
     @apply flex items-center gap-3 px-3 py-2.5 rounded-xl w-full;
     @apply font-display font-medium text-sm transition-all duration-150;
-    @apply text-gray-400 dark:text-gray-500 hover:text-dark-bg dark:hover:text-gray-100;
+    @apply text-gray-500 dark:text-gray-500 hover:text-dark-bg dark:hover:text-gray-100;
     @apply hover:bg-light-surface2 dark:hover:bg-dark-surface2;
   }
   .nav-item.active {
@@ -128,7 +133,7 @@
     @apply border border-light-border dark:border-dark-border;
     @apply rounded-xl px-4 py-2.5 text-sm font-mono;
     @apply text-dark-bg dark:text-gray-100;
-    @apply placeholder-gray-300 dark:placeholder-gray-600;
+    @apply placeholder-gray-400 dark:placeholder-gray-600;
     @apply outline-none transition-all duration-150;
     @apply focus:border-green focus:ring-2 focus:ring-green focus:ring-opacity-20;
   }

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Search, Filter, ChevronLeft, ChevronRight, ChevronDown,
-  Clock, AlertCircle, RefreshCw, ExternalLink, FileText
+  Clock, AlertCircle, RefreshCw, ExternalLink, FileText, Copy
 } from 'lucide-react'
 import { getHistory } from '../api/client'
 import { useRole } from '../context/RoleContext'
@@ -469,13 +469,44 @@ export default function History() {
                         }
                       </td>
                       <td className="pr-5 sm:pr-6 text-right">
-                        <button
-                          onClick={(e) => { e.stopPropagation(); handleRowClick(row) }}
-                          className="btn-ghost p-1.5 inline-flex items-center justify-center"
-                          title="Open result"
-                        >
-                          <ExternalLink size={11} />
-                        </button>
+                        <div className="flex items-center justify-end gap-1">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              const reuse = {
+                                enquiry_id: row.enquiry_id,
+                                client_name: row.client_name || '',
+                                product_category: row.product_category || 'Cat_A_Valves',
+                                region: row.region || 'North_India',
+                                sales_stage: row.sales_stage || 'Proposal',
+                                channel: row.channel || 'Direct',
+                                probability_tier: row.probability_tier || 'Medium',
+                                win_probability_pct: row.win_probability_pct || 50,
+                                quoted_value: row.quoted_value || 1000000,
+                                currency_overall: row.currency_overall || 'INR',
+                                total_sales_value_overall: row.total_sales_value_overall || 1000000,
+                                fx_rate_overall: row.fx_rate_overall || 1,
+                                currency_india: row.currency_india || 'INR',
+                                total_sales_value_india: row.total_sales_value_india || 1000000,
+                                fx_rate_india: row.fx_rate_india || 1,
+                                india_share_pct: row.india_share_pct || 100,
+                              }
+                              sessionStorage.setItem('idss-reuse-enquiry', JSON.stringify(reuse))
+                              navigate('/enquiry')
+                            }}
+                            className="btn-ghost p-1.5 inline-flex items-center justify-center text-gray-500 hover:text-blue-400 transition-colors"
+                            title="Reuse as new enquiry"
+                          >
+                            <Copy size={11} />
+                          </button>
+                          <button
+                            onClick={(e) => { e.stopPropagation(); handleRowClick(row) }}
+                            className="btn-ghost p-1.5 inline-flex items-center justify-center"
+                            title="Open result"
+                          >
+                            <ExternalLink size={11} />
+                          </button>
+                        </div>
                       </td>
                     </motion.tr>
                   ))}

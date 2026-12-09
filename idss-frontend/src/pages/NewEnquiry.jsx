@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Send, AlertCircle, Loader2, ChevronDown } from 'lucide-react'
+import { Send, AlertCircle, Loader2, ChevronDown, Clock, Copy } from 'lucide-react'
 import { analyseEnquiry } from '../api/client'
 
 const CATEGORIES = [
@@ -93,6 +93,34 @@ export default function NewEnquiry() {
   const [errors, setErrors] = useState({})
   const [loading, setLoading] = useState(false)
   const [apiError, setApiError] = useState('')
+  const [hasDraft, setHasDraft] = useState(false)
+  const [reuseSource, setReuseSource] = useState(null)
+
+  // On mount — check for saved draft and reuse template
+  useEffect(() => {
+    const reuse = sessionStorage.getItem('idss-reuse-enquiry')
+    if (reuse) {
+      try {
+        const data = JSON.parse(reuse)
+        setForm(f => ({ ...f, ...data }))
+        setReuseSource(data.enquiry_id || 'previous enquiry')
+        sessionStorage.removeItem('idss-reuse-enquiry')
+      } catch {}
+    } else {
+      const saved = localStorage.getItem('idss-draft')
+      if (saved) {
+        try { JSON.parse(saved); setHasDraft(true) } catch {}
+      }
+    }
+  }, [])
+
+  // Debounced autosave on every form change
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      localStorage.setItem('idss-draft', JSON.stringify(form))
+    }, 600)
+    return () => clearTimeout(timer)
+  }, [form])
 
   const set = (key) => (e) => {
   let val
@@ -128,6 +156,7 @@ export default function NewEnquiry() {
       if (!payload.po_date) delete payload.po_date
       if (!payload.likely_award_date) delete payload.likely_award_date
       const res = await analyseEnquiry(payload)
+      localStorage.removeItem('idss-draft')
       sessionStorage.setItem('idss-last-result', JSON.stringify(res.data))
       navigate('/results')
     } catch (err) {
@@ -136,6 +165,11 @@ export default function NewEnquiry() {
       setLoading(false)
     }
   }
+
+  const overallINR = (form.total_sales_value_overall || 0) * (form.fx_rate_overall || 1)
+  const indiaINR   = (form.total_sales_value_india || 0) * (form.fx_rate_india || 1)
+  const computedShare = overallINR > 0 ? (indiaINR / overallINR) * 100 : 0
+  const shareMismatch = Math.abs(computedShare - (form.india_share_pct || 0)) > 1
 
   return (
     <motion.div
@@ -149,6 +183,60 @@ export default function NewEnquiry() {
         <h1 className="page-title">Submit Project for Analysis</h1>
         <p className="page-sub">AI-powered cost, margin and risk estimation in under 6 seconds.</p>
       </div>
+
+      {/* Draft resume banner */}
+      {hasDraft && (
+        <motion.div
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="flex items-center justify-between gap-3 bg-amber-500/5 border border-amber-500/20 border-l-4 border-l-amber-500 rounded-xl px-4 py-3 mb-4"
+        >
+          <div className="flex items-center gap-2 font-mono text-xs text-amber-400">
+            <Clock size={12} />
+            Unsaved draft found from a previous session
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                const saved = localStorage.getItem('idss-draft')
+                if (saved) { try { setForm(JSON.parse(saved)); setHasDraft(false) } catch {} }
+              }}
+              className="font-mono text-xs text-amber-400 hover:text-amber-300 underline"
+            >
+              Resume
+            </button>
+            <button
+              type="button"
+              onClick={() => { localStorage.removeItem('idss-draft'); setHasDraft(false) }}
+              className="font-mono text-xs text-gray-500 hover:text-gray-400 underline"
+            >
+              Discard
+            </button>
+          </div>
+        </motion.div>
+      )}
+
+      {/* Reuse pre-fill banner */}
+      {reuseSource && (
+        <motion.div
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="flex items-center justify-between gap-3 bg-blue-500/5 border border-blue-500/20 border-l-4 border-l-blue-400 rounded-xl px-4 py-3 mb-4"
+        >
+          <div className="flex items-center gap-2 font-mono text-xs text-blue-400">
+            <Copy size={12} />
+            Pre-filled from {reuseSource} — adjust as needed
+          </div>
+          <button
+            type="button"
+            onClick={() => { setForm(INITIAL); setReuseSource(null) }}
+            className="font-mono text-xs text-gray-500 hover:text-gray-400 underline"
+          >
+            Clear
+          </button>
+        </motion.div>
+      )}
 
       <form onSubmit={handleSubmit} noValidate>
         <div className="card p-5 sm:p-7">
@@ -257,6 +345,15 @@ export default function NewEnquiry() {
               <Input type="number" min={0.01} step={0.01} value={form.fx_rate_overall} onChange={set('fx_rate_overall')} />
             </Field>
 
+            {overallINR > 0 && (
+              <div className="col-span-full -mt-2 mb-1">
+                <div className="flex items-center gap-2 font-mono text-xs text-green">
+                  <span className="text-gray-500">=</span>
+                  ₹{(overallINR / 1e7).toFixed(2)} Cr (overall INR)
+                </div>
+              </div>
+            )}
+
             <Field label="Currency (India)">
               <Select value={form.currency_india} onChange={set('currency_india')}>
                 {CURRENCIES.map(c => <option key={c}>{c}</option>)}
@@ -270,6 +367,20 @@ export default function NewEnquiry() {
             <Field label="FX Rate (India → INR)">
               <Input type="number" min={0.01} step={0.01} value={form.fx_rate_india} onChange={set('fx_rate_india')} />
             </Field>
+
+            {indiaINR > 0 && (
+              <div className="col-span-full -mt-2 mb-1">
+                <div className="flex items-center gap-2 font-mono text-xs text-green">
+                  <span className="text-gray-500">=</span>
+                  ₹{(indiaINR / 1e7).toFixed(2)} Cr (India INR)
+                  {shareMismatch && (
+                    <span className="text-amber-400 ml-2">
+                      ⚠ India share mismatch ({computedShare.toFixed(1)}% computed vs {form.india_share_pct}% entered)
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
 
             <Field label="India Share %">
               <Slider value={form.india_share_pct} onChange={set('india_share_pct')} />
